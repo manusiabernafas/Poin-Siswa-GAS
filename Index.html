@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    header.top { background: var(--krem); border-bottom: 3px solid var(--tinta); position: sticky; top: 0; z-index: 20; }
+    header.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 76px; }
+    .merek { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--tinta); min-width: 0; }
+    .merek b { font-family: "Alfa Slab One"; font-weight: 400; font-size: 21px; display: block; line-height: 1.15; }
+    .merek small { color: var(--tinta2); font-size: 13px; }
+    header.top .menu { display: flex; gap: 4px; margin-left: auto; }
+    header.top .menu a { color: var(--tinta); text-decoration: none; font-weight: 700; padding: 9px 14px; border-radius: 9px; font-size: 15px; }
+    header.top .menu a:hover { background: var(--krem2); }
+
+    /* Hero + form cek */
+    .hero { padding: 44px 0 10px; }
+    .hero .wrap:not(.hasil) { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: start; }
+    .hero h1 { font-size: clamp(38px, 5.2vw, 66px); margin: 16px 0 14px; }
+    .hero h1 .em { color: var(--maroon); }
+    .hero h1 .bl { background: var(--emas); padding: 0 .1em; border-radius: 8px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .hero p.lead { font-size: 18px; color: var(--tinta2); max-width: 520px; margin: 0 0 24px; }
+    .fakta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 520px; }
+    .fakta div { background: var(--kartu); border: 2px solid var(--tinta); border-radius: 14px; padding: 14px 16px; }
+    .fakta b { display: block; font-family: "Alfa Slab One"; font-weight: 400; font-size: 28px; line-height: 1; }
+    .fakta span { font-size: 13px; color: var(--tinta2); }
+    .cekbox { background: var(--maroon); color: var(--krem); border: 3px solid var(--tinta); border-radius: 20px; padding: 26px; position: relative; overflow: hidden; }
+    .cekbox h2 { font-size: 28px; color: var(--emas2); }
+    .cekbox p { color: #e8cfae; font-size: 14.5px; margin: 6px 0 18px; }
+    .cekbox .input { background: #fffdf6; border-color: var(--tinta); }
+    .cekbox .field > span { color: var(--krem); }
+    .cekbox .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: repeating-linear-gradient(90deg, var(--emas) 0 18px, var(--maroon2) 18px 36px); }
+
+    /* Kartu hasil */
+    .hasil { margin-top: 26px; }
+    .rapor { border: 3px solid var(--tinta); border-radius: 20px; overflow: hidden; background: var(--kartu); }
+    .rapor .atas { background: var(--navy); color: var(--krem); padding: 24px 26px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+    .rapor .atas .siapa { flex: 1; min-width: 200px; }
+    .rapor .atas h2 { font-size: clamp(26px, 3.2vw, 38px); }
+    .rapor .atas .meta { color: #b9c9de; font-size: 14.5px; margin-top: 4px; }
+    .rapor .angka { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 2px solid var(--tinta); }
+    .rapor .angka div { padding: 18px; text-align: center; border-right: 2px dashed var(--garis); }
+    .rapor .angka div:last-child { border-right: 0; }
+    .rapor .angka b { display: block; font-family: "Alfa Slab One"; font-weight: 400; font-size: 34px; line-height: 1; }
+    .rapor .angka span { font-size: 13px; color: var(--tinta2); font-weight: 600; }
+    .rapor .angka .pel b { color: var(--maroon); } .rapor .angka .pre b { color: var(--hijau); }
+    .rapor .isi { padding: 22px 26px 26px; }
+    .meter { height: 16px; border: 2px solid var(--tinta); border-radius: 999px; background: var(--krem2); overflow: hidden; margin: 10px 0 8px; }
+    .meter i { display: block; height: 100%; background: var(--maroon); }
+    .meter i.aman { background: var(--hijau); }
+    .riw { display: grid; gap: 10px; margin-top: 10px; }
+    .riw .r { display: grid; grid-template-columns: 54px 1fr auto; gap: 14px; align-items: center; border: 2px solid var(--garis); border-radius: 14px; padding: 12px 14px; background: var(--krem); }
+    .riw .r.prestasi { border-color: var(--hijau); background: #eef8f1; }
+    .riw .r.batal { opacity: .55; }
+    .riw .r .poin { font-family: "Alfa Slab One"; font-size: 22px; text-align: center; color: var(--maroon); }
+    .riw .r.prestasi .poin { color: var(--hijau); }
+    .riw .r b { display: block; font-size: 15.5px; }
+    .riw .r small { color: var(--tinta2); font-size: 13px; }
+
+    section.blk { padding: 60px 0 0; }
+    .shead { margin-bottom: 22px; }
+    .shead .kick { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: var(--maroon); text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
+    .shead h2 { font-size: clamp(28px, 3.6vw, 44px); margin-top: 8px; }
+    .shead p { color: var(--tinta2); margin: 8px 0 0; max-width: 620px; }
+    .tt { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+    .tt .a { background: var(--kartu); border: 2px solid var(--tinta); border-radius: 14px; padding: 14px 16px; display: flex; gap: 14px; align-items: center; }
+    .tt .a.pre { background: #eef8f1; }
+    .tt .a .n { font-family: "Alfa Slab One"; font-size: 24px; min-width: 46px; text-align: center; color: var(--maroon); }
+    .tt .a.pre .n { color: var(--hijau); }
+    .tt .a b { display: block; font-size: 15px; line-height: 1.3; }
+    .tt .a small { color: var(--tinta2); font-size: 12.5px; }
+    .tingkat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .tingkat .tk { border: 2px solid var(--tinta); border-radius: 16px; padding: 18px; background: var(--kartu); }
+    .tingkat .tk:nth-child(1) { background: #fdf2d8; } .tingkat .tk:nth-child(2) { background: #fbe9c9; }
+    .tingkat .tk:nth-child(3) { background: #f7d9cf; } .tingkat .tk:nth-child(4) { background: #f3c4b9; }
+    .tingkat .tk b { font-family: "Alfa Slab One"; font-weight: 400; font-size: 20px; display: block; }
+    .tingkat .tk .p { font-family: "Alfa Slab One"; font-size: 30px; color: var(--maroon); line-height: 1; margin: 6px 0; }
+    .tingkat .tk p { margin: 0; font-size: 14px; color: var(--tinta2); }
+    footer { margin-top: 70px; background: var(--tinta); color: var(--krem); padding: 40px 0 26px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+    footer a { color: var(--emas2); font-weight: 700; text-decoration: none; margin-left: 16px; }
+    @media (max-width: 1000px) { .hero .wrap:not(.hasil) { grid-template-columns: 1fr; } .tingkat { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px) {
+      header.top .menu { display: none; }
+      .fakta { grid-template-columns: 1fr; max-width: none; }
+      .rapor .angka { grid-template-columns: 1fr; } .rapor .angka div { border-right: 0; border-bottom: 2px dashed var(--garis); }
+      .rapor .atas, .rapor .isi { padding: 18px; }
+      .riw .r { grid-template-columns: 44px 1fr; } .riw .r .kanan { grid-column: 1 / -1; }
+      .tingkat { grid-template-columns: 1fr; }
+      .cekbox { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="merek" href="#atas"><span class="patch sm"><b id="inisial">SP</b></span><span style="min-width:0"><b id="namaSekolah">SiPoin</b><small id="subSekolah">Sistem poin tata tertib siswa</small></span></a>
+      <nav class="menu">
+        <a href="#cek">Cek poin</a><a href="#tatib">Tata tertib</a><a href="#tingkat">Tingkat pembinaan</a><a id="lnkGuru" href="#">Panel guru</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="atas">
+    <div class="wrap">
+      <div>
+        <span class="lencana maroon" id="lbTahun">Tahun ajaran berjalan</span>
+        <h1>Pantau <span class="bl">poin anak</span> Anda, <span class="em">kapan saja.</span></h1>
+        <p class="lead">Orang tua bisa melihat catatan pelanggaran dan prestasi putra-putrinya langsung dari rumah. Tidak perlu menunggu panggilan ke sekolah.</p>
+        <div class="fakta">
+          <div><b id="fSiswa">-</b><span>siswa aktif</span></div>
+          <div><b id="fBersih">-</b><span>% tanpa pelanggaran</span></div>
+          <div><b id="fPrestasi">-</b><span>prestasi bulan ini</span></div>
+        </div>
+      </div>
+      <div class="cekbox" id="cek">
+        <h2>Cek poin siswa</h2>
+        <p>Masukkan NIS dan tanggal lahir siswa. Data hanya bisa dibuka oleh yang mengetahui keduanya.</p>
+        <form id="fCek">
+          <label class="field"><span>NIS (Nomor Induk Siswa)</span><input class="input" name="nis" required maxlength="20" placeholder="14230" autocomplete="off"></label>
+          <label class="field"><span>Tanggal lahir siswa</span><input class="input" name="lahir" type="date" required></label>
+          <button class="btn emas blok" id="btnCek">Lihat poin & riwayat</button>
+        </form>
+        <span class="strip"></span>
+      </div>
+    </div>
+    <div class="wrap hasil" id="hasil"></div>
+  </section>
+
+  <div class="pita" style="margin-top:50px"><div class="jalan" id="pita"></div></div>
+
+  <section class="blk" id="tatib">
+    <div class="wrap">
+      <div class="shead">
+        <span class="kick">Buku saku</span>
+        <h2>Tata tertib &amp; daftar poin</h2>
+        <p>Pelanggaran menambah poin, prestasi mengurangi poin. Semua guru memakai daftar yang sama, jadi penilaiannya adil.</p>
+      </div>
+      <div class="filt" style="margin-bottom:16px">
+        <div class="pil" id="fJenis"><button data-j="" class="on">Semua</button><button data-j="Pelanggaran">Pelanggaran</button><button data-j="Prestasi">Prestasi</button></div>
+        <select class="input" id="fKat" aria-label="Kategori"><option value="">Semua kategori</option></select>
+      </div>
+      <div class="tt" id="tt"></div>
+    </div>
+  </section>
+
+  <section class="blk" id="tingkat">
+    <div class="wrap">
+      <div class="shead">
+        <span class="kick">Tahapan</span>
+        <h2>Tingkat pembinaan</h2>
+        <p>Semakin tinggi poin, semakin besar keterlibatan orang tua. Poin bisa turun lagi lewat prestasi dan pembinaan.</p>
+      </div>
+      <div class="tingkat" id="tkList"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <div><b class="slab" style="font-size:20px" id="fNama">SiPoin</b><div class="kecil" style="color:#c9c0b4" id="fAlamat"></div></div>
+      <div><a href="#cek">Cek poin</a><a href="#tatib">Tata tertib</a><a id="lnkWa" target="_blank" href="#">Hubungi sekolah</a><a id="lnkGuru2" href="#">Panel guru</a></div>
+    </div>
+  </footer>
+  <div id="toast"></div>
+
+  <?!= include('Js'); ?>
+  <script>
+    var URL_APP = "<?= urlApp ?>", NIS_AWAL = "<?= nisAwal ?>", D = null, FJ = '', FK = '';
+    $('#lnkGuru').href = $('#lnkGuru2').href = URL_APP + '?page=guru';
+
+    rpc('getPublik').then(function (d) {
+      D = d;
+      document.title = 'Cek Poin · ' + d.sekolah;
+      $('#namaSekolah').textContent = d.sekolah; $('#fNama').textContent = d.sekolah; $('#fAlamat').textContent = d.alamat;
+      $('#subSekolah').textContent = 'Poin tata tertib · ' + d.tahun + ' ' + d.semester;
+      $('#inisial').textContent = d.sekolah.split(/\s+/).filter(function (w) { return /^[A-Za-z]/.test(w); }).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
+      $('#lnkWa').href = waLink(d.wa, 'Halo ' + d.sekolah + ', saya orang tua siswa ingin bertanya tentang poin tata tertib.');
+      $('#fSiswa').textContent = d.angka.siswa; $('#fBersih').textContent = d.angka.bersih; $('#fPrestasi').textContent = d.angka.prestasiBulan;
+      $("#lbTahun").textContent = 'Tahun ajaran ' + d.tahun + ' · Semester ' + d.semester;
+      $('#fKat').innerHTML = '<option value="">Semua kategori</option>' + d.kategori.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('');
+      var tk = ['Catatan tercatat rapi', d.angka.siswa + ' siswa terpantau', 'Prestasi mengurangi poin', 'Orang tua bisa cek sendiri', 'Semua guru memakai daftar poin yang sama', 'Pembinaan, bukan hukuman'];
+      $('#pita').innerHTML = tk.concat(tk).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+      tatib(); tingkat();
+      if (NIS_AWAL) { $('#fCek').nis.value = NIS_AWAL; $('#fCek').lahir.focus(); }
+    }).catch(function (e) { toast(e.message, true); });
+
+    function tatib() {
+      var L = D.aturan.filter(function (a) { return (!FJ || a.jenis === FJ) && (!FK || a.kategori === FK); });
+      $('#tt').innerHTML = L.length ? L.map(function (a) {
+        return '<div class="a' + (a.jenis === 'Prestasi' ? ' pre' : '') + '"><span class="n">' + (a.jenis === 'Prestasi' ? '-' : '+') + a.poin + '</span><span><b>' + esc(a.nama) + '</b><small>' + esc(a.kategori) + ' · kode ' + esc(a.kode) + '</small></span></div>';
+      }).join('') : '<div class="kosong" style="grid-column:1/-1">Belum ada aturan di kategori ini.</div>';
+    }
+    $('#fJenis').addEventListener('click', function (e) { var b = e.target.closest('[data-j]'); if (!b) return; FJ = b.dataset.j; $$('#fJenis button').forEach(function (x) { x.classList.toggle('on', x === b); }); tatib(); });
+    $('#fKat').onchange = function () { FK = this.value; tatib(); };
+
+    function tingkat() {
+      $("#tkList").innerHTML = D.batas.map(function (t) {
+        return '<div class="tk"><b>' + esc(t.nama.split('·')[1] ? t.nama.split('·')[1].trim() : t.nama) + '</b><div class="p">' + t.batas + '+</div><p>' + esc(t.sanksi) + '</p></div>';
+      }).join('');
+    }
+
+    $('#fCek').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, b = $('#btnCek');
+      b.disabled = true; b.innerHTML = '<span class="spin"></span>Mencari...';
+      rpc('cekPoin', f.nis.value, f.lahir.value).then(function (d) { tampilkan(d); }).catch(function (x) { $('#hasil').innerHTML = ''; toast(x.message, true); })
+        .then(function () { b.disabled = false; b.textContent = 'Lihat poin & riwayat'; });
+    });
+
+    function tampilkan(d) {
+      var maks = d.berikut || Math.max(d.poin.total, 1), persen = Math.min(100, Math.round(d.poin.total / maks * 100));
+      var aktif = d.riwayat.filter(function (r) { return !r.arsip; });
+      $('#hasil').innerHTML = '<div class="rapor">' +
+        '<div class="atas"><span class="patch ' + (d.tingkat ? (d.tingkat >= 3 ? '' : 'emas') : 'hijau') + '"><b>' + d.poin.total + '</b></span>' +
+        '<span class="siapa"><h2>' + esc(d.nama) + '</h2><div class="meta">NIS ' + esc(d.nis) + ' · Kelas ' + esc(d.kelas) + ' · ' + esc(d.tahun) + ' ' + esc(d.semester) + '</div></span>' +
+        '<span>' + lencanaTingkat(d.tingkat, d.labelTingkat) + '</span></div>' +
+        '<div class="angka"><div class="pel"><b>' + d.poin.pelanggaran + '</b><span>poin pelanggaran</span></div><div class="pre"><b>' + d.poin.prestasi + '</b><span>poin prestasi</span></div><div><b>' + aktif.length + '</b><span>catatan semester ini</span></div></div>' +
+        '<div class="isi">' +
+        (d.tingkat ? '<div class="alert ' + (d.tingkat >= 3 ? 'err' : 'info') + '">' + IK('peringatan') + '<span><b>' + esc(d.labelTingkat) + '.</b> ' + esc(d.sanksi) + '</span></div>' : '') +
+        (d.berikut ? '<div class="kecil tebal">' + (d.tingkat ? 'Menuju tingkat berikutnya' : 'Batas tingkat 1') + ': ' + d.poin.total + ' dari ' + d.berikut + ' poin</div><div class="meter"><i class="' + (d.tingkat ? '' : 'aman') + '" style="width:' + persen + '%"></i></div>' : '') +
+        '<h3 style="font-size:20px;margin:18px 0 4px">Riwayat catatan</h3>' +
+        (d.riwayat.length ? '<div class="riw">' + d.riwayat.map(function (r) {
+          return '<div class="r' + (r.jenis === 'Prestasi' ? ' prestasi' : '') + (r.arsip ? ' batal' : '') + '"><span class="poin">' + (r.jenis === 'Prestasi' ? '-' : '+') + r.poin + '</span>' +
+            '<span><b>' + esc(r.nama) + '</b><small>' + esc(tglPendek(r.waktu)) + ' · ' + esc(r.kategori) + ' · dicatat ' + esc(r.petugas) + (r.keterangan ? ' · ' + esc(r.keterangan) : '') + '</small>' +
+            (r.tindak ? '<small class="tebal" style="color:var(--hijau)">Tindak lanjut: ' + esc(r.tindak) + '</small>' : '') + '</span>' +
+            '<span class="kanan">' + (r.arsip ? '<span class="lencana abu">Semester lalu</span>' : '<span class="lencana ' + (r.jenis === 'Prestasi' ? 'hijau' : 'abu') + '">' + esc(r.jenis) + '</span>') + '</span></div>';
+        }).join('') + '</div>' : '<div class="kosong">Belum ada catatan apa pun. Pertahankan!</div>') +
+        '<p class="kecil dim" style="margin:16px 0 0">Ada data yang keliru? Hubungi wali kelas atau guru BK lewat <a target="_blank" href="' + esc(waLink(D.wa, 'Halo, saya orang tua ' + d.nama + ' (NIS ' + d.nis + ') ingin menanyakan catatan poin.')) + '">WhatsApp sekolah</a>.</p>' +
+        '</div></div>';
+      $('#hasil').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>

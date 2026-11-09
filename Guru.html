@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .cari-box { position: relative; }
+    .saran { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--kartu); border: 2px solid var(--tinta); border-radius: 14px; z-index: 9; overflow: hidden; max-height: 320px; overflow-y: auto; }
+    .saran button { display: flex; width: 100%; gap: 12px; align-items: center; text-align: left; border: 0; background: none; padding: 11px 14px; border-bottom: 1px dashed var(--garis); font: inherit; }
+    .saran button:last-child { border-bottom: 0; }
+    .saran button:hover { background: var(--krem2); }
+    .saran .pn { font-family: "Alfa Slab One"; font-size: 18px; min-width: 42px; text-align: center; }
+    .terpilih { display: flex; gap: 16px; align-items: center; border: 2px solid var(--tinta); border-radius: 16px; padding: 14px 16px; background: var(--krem2); flex-wrap: wrap; }
+    .terpilih .siapa { flex: 1; min-width: 160px; }
+    .terpilih h3 { font-size: 22px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips button { border: 2px solid var(--garis); background: var(--kartu); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; display: inline-flex; gap: 8px; align-items: center; }
+    .chips button .p { font-family: "Alfa Slab One"; font-size: 15px; color: var(--maroon); }
+    .chips button.pre .p { color: var(--hijau); }
+    .chips button.on { border-color: var(--tinta); background: var(--emas); }
+    .chips button.pre.on { background: #bfe7cd; }
+    .kat-grup { margin-bottom: 14px; }
+    .kat-grup .jd { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--tinta3); margin-bottom: 7px; }
+    .riwayat .it { display: grid; grid-template-columns: 46px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px dashed var(--garis); }
+    .riwayat .it:last-child { border-bottom: 0; }
+    .riwayat .it .p { font-family: "Alfa Slab One"; font-size: 19px; text-align: center; color: var(--maroon); }
+    .riwayat .it.pre .p { color: var(--hijau); }
+    .riwayat .it.mati { opacity: .5; }
+    @media (max-width: 720px) { .riwayat .it { grid-template-columns: 40px 1fr; } .riwayat .it .kanan { grid-column: 1 / -1; } }
+  </style>
+</head>
+<body>
+  <section class="login" id="vLogin">
+    <div class="art">
+      <span class="strip a"></span>
+      <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1;margin-top:20px"><span class="patch sm emas"><b>SP</b></span><b class="slab" style="font-size:21px" id="lgNama">SiPoin</b></div>
+      <h1>Catat <em>pelanggaran</em> &amp; prestasi dalam 10 detik.</h1>
+      <p>Cari nama siswa, pilih poin, selesai. Poinnya otomatis terhitung dan wali kelas langsung tahu siapa yang perlu dibina.</p>
+      <span class="strip b"></span>
+    </div>
+    <div class="frm">
+      <form id="fLogin">
+        <span class="lencana maroon">Panel guru</span>
+        <h2 style="margin-top:12px">Masuk panel guru</h2>
+        <label class="field"><span>Kode guru</span><input class="input" name="kode" required autocomplete="username" placeholder="misal G01" style="text-transform:uppercase"></label>
+        <label class="field"><span>PIN 6 angka</span><input class="input" name="pin" required type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+        <button class="btn blok" id="btnLogin">Masuk</button>
+        <p class="kecil dim" style="margin-top:14px">Lupa PIN? Minta bagian kesiswaan melakukan reset.</p>
+      </form>
+    </div>
+  </section>
+
+  <div id="vApp" hidden>
+    <div class="pnl-top">
+      <div class="wrap">
+        <div class="brand"><span class="lg"></span><div style="min-width:0"><b id="tbNama">-</b><small id="tbSub">Panel guru</small></div></div>
+        <nav class="tabs" id="tabs"><button data-t="catat" class="on">Catat</button><button data-t="riwayat">Catatan saya</button><button data-t="binaan" id="tabBinaan" hidden>Anak wali</button><button data-t="akun">PIN</button></nav>
+        <button class="btn sm out" id="btnOut">Keluar</button>
+      </div>
+    </div>
+    <main class="pnl-main"><div class="wrap">
+      <div data-v="catat">
+        <div class="pnl-h"><div><h1 id="sapa">Halo</h1><span class="sub" id="subTgl"></span></div>
+          <div class="filt"><span class="lencana emas" id="lbHari">0 catatan hari ini</span><span class="lencana abu" id="lbTotal">0 total</span></div></div>
+        <div class="grid g12">
+          <div class="kartu">
+            <h2>1. Pilih siswa</h2>
+            <p class="kecil dim" style="margin:4px 0 12px">Ketik nama, NIS, atau nama kelas (misal X-IPA-1).</p>
+            <div class="cari-box"><input class="input" id="q" placeholder="Cari siswa..." autocomplete="off"><div class="saran" id="saran" hidden></div></div>
+            <div id="pilih" style="margin-top:14px"></div>
+          </div>
+          <div class="kartu">
+            <h2>2. Pilih pelanggaran atau prestasi</h2>
+            <p class="kecil dim" style="margin:4px 0 12px">Poin otomatis mengikuti daftar tata tertib sekolah.</p>
+            <div id="daftarAturan"></div>
+            <label class="field" style="margin-top:6px"><span>Keterangan (opsional)</span><input class="input" id="ket" maxlength="200" placeholder="Misal: terlambat 20 menit, sudah ditegur"></label>
+            <button class="btn emas blok" id="btnSimpan" disabled>Simpan catatan</button>
+            <div id="pesan" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div data-v="riwayat" hidden>
+        <div class="pnl-h"><div><h1>Catatan saya</h1><span class="sub">Catatan bisa dibatalkan sendiri maksimal 24 jam setelah dibuat.</span></div></div>
+        <div class="kartu riwayat" id="riwayat"></div>
+      </div>
+
+      <div data-v="binaan" hidden>
+        <div class="pnl-h"><div><h1>Anak wali kelas</h1><span class="sub" id="subWali"></span></div></div>
+        <div class="kartu" id="binaan"></div>
+      </div>
+
+      <div data-v="akun" hidden>
+        <div class="pnl-h"><div><h1>Ganti PIN</h1><span class="sub">PIN dipakai untuk masuk panel guru. Jangan dibagikan ke siswa.</span></div></div>
+        <form class="kartu" id="fPin" style="max-width:420px">
+          <label class="field"><span>PIN lama</span><input class="input" name="lama" type="password" inputmode="numeric" maxlength="6" required></label>
+          <label class="field"><span>PIN baru (6 angka)</span><input class="input" name="baru" type="password" inputmode="numeric" maxlength="6" required></label>
+          <button class="btn">Simpan PIN baru</button>
+        </form>
+      </div>
+    </div></main>
+  </div>
+  <div id="toast"></div>
+
+  <?!= include('Js'); ?>
+  <script>
+    var URL_APP = "<?= urlApp ?>", TOKEN = '', D = null, SISWA = null, ATURAN = '';
+    try { TOKEN = sessionStorage.getItem('sipoin_guru') || ''; } catch (e) {}
+    $('.brand .lg').innerHTML = IK('guru');
+
+    function simpanToken(t) { TOKEN = t; try { if (t) sessionStorage.setItem('sipoin_guru', t); else sessionStorage.removeItem('sipoin_guru'); } catch (e) {} }
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { simpanToken(''); $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnLogin'); b.disabled = true;
+      rpc('masukPetugas', f.kode.value, f.pin.value).then(function (t) { simpanToken(t); f.pin.value = ''; muat(); })
+        .catch(function (x) { toast(x.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnOut').onclick = function () { simpanToken(''); location.reload(); };
+    if (TOKEN) muat();
+
+    function muat(tab) {
+      return rpc('getPanelGuru', TOKEN).then(function (d) {
+        D = d; $('#vLogin').hidden = true; $('#vApp').hidden = false;
+        document.title = d.guru.nama + ' · Panel Guru';
+        $('#tbNama').textContent = d.sekolah; $('#tbSub').textContent = d.guru.nama + ' · ' + d.guru.jabatan + (d.guru.wali ? ' ' + d.guru.wali : '');
+        $('#sapa').textContent = 'Halo, ' + d.guru.nama.split(' ')[0].replace(/,$/, '') + '.';
+        $('#subTgl').textContent = namaHari(d.hariIni) + ', ' + tglPanjang(d.hariIni) + ' · ' + d.tahun + ' ' + d.semester;
+        $('#lbHari').textContent = d.angka.hariIni + ' catatan hari ini'; $('#lbTotal').textContent = d.angka.total + ' catatan semester ini';
+        $('#tabBinaan').hidden = !d.guru.wali;
+        $('#subWali').textContent = d.guru.wali ? 'Kelas ' + d.guru.wali + ' · ' + d.angka.wali + ' siswa' : '';
+        aturan(); riwayat(); binaan();
+        if (tab) pindah(tab);
+      }).catch(gagal);
+    }
+    function pindah(t) { $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); $$('[data-v]').forEach(function (v) { v.hidden = v.dataset.v !== t; }); window.scrollTo(0, 0); }
+    $('#tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) pindah(b.dataset.t); };
+
+    // ---------- Cari siswa ----------
+    var tm;
+    $('#q').addEventListener('input', function (e) {
+      clearTimeout(tm); var q = e.target.value.trim();
+      if (q.length < 2) { $('#saran').hidden = true; return; }
+      tm = setTimeout(function () {
+        rpc('cariSiswa', TOKEN, q).then(function (r) {
+          $('#saran').innerHTML = r.length ? r.map(function (s) {
+            return '<button type="button" data-s="' + esc(JSON.stringify(s)) + '"><span class="pn" style="color:' + (s.tingkat ? 'var(--maroon)' : 'var(--hijau)') + '">' + s.poin + '</span>' +
+              '<span><b>' + esc(s.nama) + '</b><br><small class="dim">' + esc(s.kelas) + ' · NIS ' + esc(s.nis) + '</small></span></button>';
+          }).join('') : '<button type="button" disabled style="color:var(--tinta3)">Siswa tidak ditemukan</button>';
+          $('#saran').hidden = false;
+        }).catch(gagal);
+      }, 250);
+    });
+    $('#saran').onclick = function (e) {
+      var b = e.target.closest('[data-s]'); if (!b) return;
+      SISWA = JSON.parse(b.dataset.s); $('#saran').hidden = true; $('#q').value = '';
+      terpilih(); cekSiap();
+    };
+    function terpilih() {
+      $('#pilih').innerHTML = SISWA ? '<div class="terpilih"><span class="patch sm ' + (SISWA.tingkat ? '' : 'hijau') + '"><b>' + SISWA.poin + '</b></span>' +
+        '<span class="siapa"><h3>' + esc(SISWA.nama) + '</h3><small class="dim">Kelas ' + esc(SISWA.kelas) + ' · NIS ' + esc(SISWA.nis) + ' · prestasi ' + SISWA.prestasi + ' poin</small></span>' +
+        (SISWA.tingkat ? '<span class="lencana merah">' + IK('peringatan', 'sm') + 'Tingkat ' + SISWA.tingkat + '</span>' : '<span class="lencana hijau">' + IK('cek', 'sm') + 'Aman</span>') +
+        '<button class="btn xs putih" id="btnGanti">Ganti</button></div>' : '<div class="kosong">Belum ada siswa dipilih.</div>';
+      var g = $('#btnGanti'); if (g) g.onclick = function () { SISWA = null; terpilih(); cekSiap(); $('#q').focus(); };
+    }
+    terpilih();
+
+    function aturan() {
+      var grup = {};
+      D.aturan.forEach(function (a) { (grup[a.jenis] = grup[a.jenis] || []).push(a); });
+      $('#daftarAturan').innerHTML = ['Pelanggaran', 'Prestasi'].filter(function (j) { return grup[j]; }).map(function (j) {
+        return '<div class="kat-grup"><div class="jd">' + j + '</div><div class="chips">' + grup[j].map(function (a) {
+          return '<button type="button" class="' + (j === 'Prestasi' ? 'pre' : '') + '" data-a="' + esc(a.kode) + '" title="' + esc(a.kategori) + '"><span class="p">' + (j === 'Prestasi' ? '-' : '+') + a.poin + '</span>' + esc(a.nama) + '</button>';
+        }).join('') + '</div></div>';
+      }).join('');
+    }
+    $('#daftarAturan').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return;
+      ATURAN = ATURAN === b.dataset.a ? '' : b.dataset.a;
+      $$('#daftarAturan button').forEach(function (x) { x.classList.toggle('on', x.dataset.a === ATURAN); });
+      cekSiap();
+    });
+    function cekSiap() { $('#btnSimpan').disabled = !(SISWA && ATURAN); }
+
+    $('#btnSimpan').onclick = function () {
+      if (!SISWA || !ATURAN) return;
+      var b = $('#btnSimpan'); b.disabled = true; b.innerHTML = '<span class="spin"></span>Menyimpan...';
+      rpc('catat', TOKEN, SISWA.nis, ATURAN, $('#ket').value).then(function (r) {
+        $('#pesan').innerHTML = '<div class="alert ' + (r.jenis === 'Prestasi' ? 'ok' : r.tingkat >= 2 ? 'err' : 'info') + '">' + IK('cek') +
+          '<span><b>' + esc(r.nama) + '</b> · ' + esc(r.aturan) + ' (' + (r.jenis === 'Prestasi' ? '-' : '+') + r.poin + '). Poin sekarang <b>' + r.total + '</b> — ' + esc(r.labelTingkat) + '.' +
+          (r.sanksi ? '<br><small>Tindak lanjut: ' + esc(r.sanksi) + '</small>' : '') + '</span></div>';
+        ATURAN = ''; $('#ket').value = ''; $$('#daftarAturan button').forEach(function (x) { x.classList.remove('on'); });
+        SISWA.poin = r.total; SISWA.tingkat = r.tingkat; terpilih();
+        muat();
+      }).catch(gagal).then(function () { b.innerHTML = 'Simpan catatan'; cekSiap(); });
+    };
+
+    function riwayat() {
+      $('#riwayat').innerHTML = D.terakhir.length ? D.terakhir.map(function (c) {
+        return '<div class="it' + (c.jenis === 'Prestasi' ? ' pre' : '') + (c.status !== 'Aktif' ? ' mati' : '') + '"><span class="p">' + (c.jenis === 'Prestasi' ? '-' : '+') + c.poin + '</span>' +
+          '<span><b>' + esc(c.nama) + '</b> <small class="dim">' + esc(c.kelas) + '</small><br><small class="dim">' + esc(tglPendek(c.waktu)) + (c.keterangan ? ' · ' + esc(c.keterangan) : '') + '</small></span>' +
+          '<span class="kanan">' + (c.status !== 'Aktif' ? '<span class="lencana abu">' + esc(c.status) + '</span>' :
+            c.bisaBatal ? '<button class="btn xs merah" data-batal="' + esc(c.id) + '">Batalkan</button>' : '<span class="lencana abu">Terkunci</span>') + '</span></div>';
+      }).join('') : '<div class="kosong">Belum ada catatan dari Anda.</div>';
+    }
+    $('#riwayat').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-batal]'); if (!b || !confirm('Batalkan catatan ini? Poin siswa akan dikembalikan.')) return;
+      b.disabled = true;
+      rpc('batalCatatan', TOKEN, b.dataset.batal).then(function () { toast('Catatan dibatalkan.'); muat('riwayat'); }).catch(function (x) { b.disabled = false; gagal(x); });
+    });
+
+    function binaan() {
+      if (!D.guru.wali) return;
+      $('#binaan').innerHTML = D.binaan.length ? '<div class="lst">' + D.binaan.map(function (s) {
+        return '<div><span style="display:flex;gap:12px;align-items:center"><span class="patch sm"><b>' + s.poin + '</b></span><span><b>' + esc(s.nama) + '</b><br><small class="dim">NIS ' + esc(s.nis) + ' · ' + esc(s.kelas) + '</small></span></span>' +
+          '<span class="lencana ' + (s.tingkat >= 3 ? 'merah' : 'emas') + '">Tingkat ' + s.tingkat + '</span></div>';
+      }).join('') + '</div>' : '<div class="kosong">Semua anak wali Anda belum masuk tingkat pembinaan. Bagus!</div>';
+    }
+
+    $('#fPin').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target;
+      rpc('gantiPin', TOKEN, f.lama.value, f.baru.value).then(function (t) { simpanToken(t); f.reset(); toast('PIN berhasil diganti.'); }).catch(gagal);
+    });
+  </script>
+</body>
+</html>

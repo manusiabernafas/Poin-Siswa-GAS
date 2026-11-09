@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Css'); ?>
+  <style>
+    .login .art { background: var(--navy); }
+    .login .art .strip { background: repeating-linear-gradient(90deg, var(--emas) 0 26px, #16243a 26px 52px); }
+    .login .art p { color: #b9c9de; }
+    .pnl-top { background: var(--navy); }
+    .pnl-top .brand small { color: #b9c9de; }
+    .tabs button { color: #cfdcea; } .tabs button:hover { background: #16243a; }
+    .pnl-top .out { border-color: #51688a; }
+    .barbar { display: flex; align-items: flex-end; gap: 4px; height: 170px; }
+    .barbar .b { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; height: 100%; min-width: 0; }
+    .barbar .b i { display: block; width: 100%; background: var(--maroon); border-radius: 3px 3px 0 0; min-height: 2px; }
+    .barbar .b i.p { background: var(--hijau); }
+    .barbar .b small { font-size: 9.5px; color: var(--tinta3); text-align: center; }
+    .srt { font-family: "Times New Roman", Georgia, serif; font-size: 15px; line-height: 1.6; color: #000; background: #fff; padding: 10px; }
+    .srt .kop { text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 18px; }
+    .srt .kop h2 { font-family: "Times New Roman", serif; font-size: 20px; font-weight: 700; letter-spacing: .02em; }
+    .srt .kop div { font-size: 13.5px; }
+    .srt table.isi { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+    .srt table.isi td { padding: 3px 6px; vertical-align: top; }
+    .srt table.pel { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 13.5px; }
+    .srt table.pel th, .srt table.pel td { border: 1px solid #000; padding: 5px 7px; text-align: left; }
+    .srt .ttd { display: flex; justify-content: flex-end; margin-top: 26px; }
+    .srt .ttd div { text-align: center; min-width: 240px; }
+    .srt .ttd .nm { margin-top: 62px; font-weight: 700; text-decoration: underline; }
+    @media (max-width: 720px) { .barbar { height: 120px; } .barbar .b small { display: none; } }
+  </style>
+</head>
+<body>
+  <section class="login" id="vLogin">
+    <div class="art">
+      <span class="strip a"></span>
+      <div style="display:flex;align-items:center;gap:12px;position:relative;z-index:1;margin-top:20px"><span class="patch sm navy" style="background:var(--emas);color:var(--tinta)"><b>BK</b></span><b class="slab" style="font-size:21px">SiPoin</b></div>
+      <h1>Pembinaan siswa yang <em>berbasis data.</em></h1>
+      <p>Rekap poin per kelas, daftar siswa yang perlu dibina, surat panggilan orang tua siap cetak, dan ekspor untuk laporan.</p>
+      <span class="strip b"></span>
+    </div>
+    <div class="frm">
+      <form id="fLogin">
+        <span class="lencana navy">Kesiswaan &amp; BK</span>
+        <h2 style="margin-top:12px">Masuk panel kesiswaan</h2>
+        <label class="field"><span>Password</span><input class="input" name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn blok" id="btnLogin">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="vApp" hidden>
+    <div class="pnl-top">
+      <div class="wrap">
+        <div class="brand"><span class="lg"></span><div style="min-width:0"><b id="tbNama">-</b><small>Kesiswaan &amp; BK</small></div></div>
+        <nav class="tabs" id="tabs">
+          <button data-t="dasbor" class="on">Dasbor</button><button data-t="binaan">Perlu dibina <span class="bdg" id="bdgBinaan" hidden></span></button>
+          <button data-t="catatan">Catatan</button><button data-t="data">Data &amp; aturan</button>
+        </nav>
+        <button class="btn sm out" id="btnOut">Keluar</button>
+      </div>
+    </div>
+    <main class="pnl-main"><div class="wrap">
+      <div data-v="dasbor">
+        <div class="pnl-h"><div><h1>Dasbor tata tertib</h1><span class="sub" id="subTgl"></span></div>
+          <div class="filt"><button class="btn sm putih" id="btnCsv">Unduh CSV</button><button class="btn sm emas" id="btnSemester">Mulai semester baru</button></div></div>
+        <div class="stats" id="stats"></div>
+        <div class="grid g21">
+          <div class="kartu">
+            <div class="kp"><div><h2>Catatan 30 hari</h2><span class="kecil dim">Merah = pelanggaran, hijau = prestasi</span></div></div>
+            <div class="barbar" id="bars"></div>
+          </div>
+          <div class="kartu"><div class="kp"><h2>Paling sering terjadi</h2></div><div class="lst" id="sering"></div></div>
+        </div>
+        <div class="grid g2" style="margin-top:18px">
+          <div class="kartu"><div class="kp"><h2>Rekap per kelas</h2></div><div class="tabel-w"><table class="t" id="tKelas"></table></div></div>
+          <div class="kartu"><div class="kp"><h2>Prestasi tertinggi</h2></div><div class="lst" id="tPrestasi"></div></div>
+        </div>
+      </div>
+
+      <div data-v="binaan" hidden>
+        <div class="pnl-h"><div><h1>Siswa perlu dibina</h1><span class="sub">Urut dari poin tertinggi. Klik nama untuk melihat riwayat & membuat surat panggilan.</span></div>
+          <div class="filt"><input class="input" id="qBinaan" placeholder="Cari nama / kelas" style="min-width:200px"></div></div>
+        <div class="kartu"><div class="tabel-w"><table class="t" id="tBinaan"></table></div></div>
+      </div>
+
+      <div data-v="catatan" hidden>
+        <div class="pnl-h"><div><h1>Catatan terbaru</h1><span class="sub">Kesiswaan bisa menganulir catatan yang salah dan menulis tindak lanjut pembinaan.</span></div>
+          <div class="filt"><input class="input" id="qCatatan" placeholder="Cari siswa / aturan" style="min-width:200px">
+            <select class="input" id="fJenis"><option value="">Semua jenis</option><option>Pelanggaran</option><option>Prestasi</option></select></div></div>
+        <div class="kartu"><div class="tabel-w"><table class="t" id="tCatatan"></table></div></div>
+      </div>
+
+      <div data-v="data" hidden>
+        <div class="pnl-h"><div><h1>Data &amp; aturan</h1><span class="sub">Daftar poin, akun guru, dan data siswa.</span></div></div>
+        <div class="grid g2">
+          <div class="kartu">
+            <div class="kp"><h2>Daftar poin</h2><button class="btn xs" id="btnAturan">Tambah</button></div>
+            <div class="tabel-w"><table class="t" id="tAturan"></table></div>
+          </div>
+          <div style="display:grid;gap:18px;align-content:start">
+            <div class="kartu">
+              <div class="kp"><h2>Akun guru</h2><button class="btn xs" id="btnGuru">Tambah</button></div>
+              <div class="tabel-w"><table class="t" id="tGuru"></table></div>
+            </div>
+            <div class="kartu">
+              <div class="kp"><h2>Tambah / ubah siswa</h2></div>
+              <form id="fSiswa">
+                <div class="grid2"><label class="field"><span>NIS</span><input class="input" name="nis" required maxlength="20"></label><label class="field"><span>Nama</span><input class="input" name="nama" required maxlength="60"></label></div>
+                <div class="grid2"><label class="field"><span>Kelas</span><input class="input" name="kelas" required maxlength="15" placeholder="X-IPA-1"></label><label class="field"><span>Tanggal lahir</span><input class="input" name="lahir" type="date" required></label></div>
+                <div class="grid2"><label class="field"><span>WA orang tua</span><input class="input" name="wa" inputmode="tel" placeholder="08xx"></label><label class="field"><span>Status</span><select class="input" name="status"><option>Aktif</option><option>Lulus</option><option>Pindah</option></select></label></div>
+                <button class="btn">Simpan siswa</button>
+                <p class="kecil dim" style="margin:10px 0 0">NIS yang sudah ada akan diperbarui datanya. Tanggal lahir dipakai orang tua untuk cek poin.</p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div></main>
+  </div>
+
+  <dialog id="dSiswa"><div class="dh"><h3 id="dsJudul">Detail siswa</h3><button class="ibtn" data-tutup aria-label="Tutup"></button></div><div class="db" id="dsBody"></div></dialog>
+  <dialog id="dSurat"><div class="dh"><h3>Surat panggilan orang tua</h3><div style="display:flex;gap:8px"><button class="btn sm emas" id="btnCetak">Cetak</button><button class="ibtn" data-tutup aria-label="Tutup"></button></div></div><div class="db" id="suratBody"></div></dialog>
+  <dialog id="dForm"><div class="dh"><h3 id="dfJudul">Form</h3><button class="ibtn" data-tutup aria-label="Tutup"></button></div><div class="db" id="dfBody"></div></dialog>
+  <div id="toast"></div>
+
+  <?!= include('Js'); ?>
+  <script>
+    var URL_APP = "<?= urlApp ?>", TOKEN = '', D = null;
+    try { TOKEN = sessionStorage.getItem('sipoin_admin') || ''; } catch (e) {}
+    $('.brand .lg').innerHTML = IK('perisai');
+    $$('[data-tutup]').forEach(function (b) { b.innerHTML = IK('x'); b.onclick = function () { b.closest('dialog').close(); }; });
+    $$('dialog').forEach(function (d) { d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); });
+
+    function simpanToken(t) { TOKEN = t; try { if (t) sessionStorage.setItem('sipoin_admin', t); else sessionStorage.removeItem('sipoin_admin'); } catch (e) {} }
+    function gagal(e) { toast(e.message, true); if (/Sesi/.test(e.message)) { simpanToken(''); $('#vApp').hidden = true; $('#vLogin').hidden = false; } }
+
+    $('#fLogin').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, b = $('#btnLogin'); b.disabled = true;
+      rpc('masukAdmin', f.password.value).then(function (t) { simpanToken(t); f.password.value = ''; muat(); })
+        .catch(function (x) { toast(x.message, true); }).then(function () { b.disabled = false; });
+    });
+    $('#btnOut').onclick = function () { simpanToken(''); location.reload(); };
+    if (TOKEN) muat();
+    function pindah(t) { $$('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); }); $$('[data-v]').forEach(function (v) { v.hidden = v.dataset.v !== t; }); window.scrollTo(0, 0); }
+    $('#tabs').onclick = function (e) { var b = e.target.closest('[data-t]'); if (b) pindah(b.dataset.t); };
+
+    function muat(tab) {
+      return rpc('getAdmin', TOKEN).then(function (d) {
+        D = d; $('#vLogin').hidden = true; $('#vApp').hidden = false;
+        document.title = 'Kesiswaan · ' + d.sekolah;
+        $('#tbNama').textContent = d.sekolah;
+        $('#subTgl').textContent = namaHari(d.hariIni) + ', ' + tglPanjang(d.hariIni) + ' · ' + d.tahun + ' semester ' + d.semester;
+        $('#bdgBinaan').hidden = !d.angka.binaan; $('#bdgBinaan').textContent = d.angka.binaan;
+        dasbor(); binaan(); catatan(); dataTab();
+        if (tab) pindah(tab);
+      }).catch(gagal);
+    }
+
+    function dasbor() {
+      var a = D.angka;
+      $('#stats').innerHTML = '<div class="stat navy"><div class="l">' + IK('guru', 'sm') + 'Siswa aktif</div><div class="v">' + a.siswa + '</div><div class="s">' + a.kelas + ' kelas terpantau</div></div>' +
+        '<div class="stat maroon"><div class="l">' + IK('peringatan', 'sm') + 'Perlu dibina</div><div class="v">' + a.binaan + '</div><div class="s">' + a.belumDitindak + ' belum ada tindak lanjut</div></div>' +
+        '<div class="stat emas"><div class="l">' + IK('rapor', 'sm') + 'Pelanggaran bulan ini</div><div class="v">' + a.pelanggaranBulan + '</div><div class="s">' + a.hariIni + ' catatan hari ini</div></div>' +
+        '<div class="stat"><div class="l">' + IK('piala', 'sm') + 'Prestasi bulan ini</div><div class="v">' + a.prestasiBulan + '</div><div class="s">mengurangi poin siswa</div></div>';
+      var mx = Math.max.apply(null, D.perHari.map(function (x) { return x.pelanggaran + x.prestasi; }).concat([1]));
+      $('#bars').innerHTML = D.perHari.map(function (x, i) {
+        return '<div class="b" title="' + esc(tglPendek(x.tanggal)) + ': ' + x.pelanggaran + ' pelanggaran, ' + x.prestasi + ' prestasi">' +
+          (x.prestasi ? '<i class="p" style="height:' + Math.round(x.prestasi / mx * 100) + '%"></i>' : '') +
+          '<i style="height:' + Math.round(x.pelanggaran / mx * 100) + '%"></i><small>' + (i % 4 === 3 ? (+x.tanggal.slice(8)) : '') + '</small></div>';
+      }).join('');
+      $('#sering').innerHTML = D.sering.length ? D.sering.map(function (s, i) {
+        return '<div><span style="display:flex;gap:10px;align-items:center"><span class="patch sm" style="width:34px;height:34px"><b style="font-size:13px">' + (i + 1) + '</b></span><span><b>' + esc(s.nama) + '</b><br><small class="dim">' + esc(s.kategori) + ' · ' + s.poin + ' poin</small></span></span><b>' + s.jumlah + 'x</b></div>';
+      }).join('') : '<p class="dim">Belum ada data.</p>';
+      $('#tKelas').innerHTML = '<tr><th>Kelas</th><th class="kanan">Siswa</th><th class="kanan">Perlu dibina</th><th class="kanan">Total poin</th></tr>' + D.perKelas.map(function (k) {
+        return '<tr><td class="tebal">' + esc(k.kelas) + '</td><td class="kanan">' + k.siswa + '</td><td class="kanan">' + (k.binaan ? '<span class="lencana ' + (k.binaan > 2 ? 'merah' : 'emas') + '">' + k.binaan + '</span>' : '<span class="dim">0</span>') + '</td><td class="kanan tebal">' + k.poin + '</td></tr>';
+      }).join('');
+      $('#tPrestasi').innerHTML = D.prestasi.length ? D.prestasi.map(function (s) {
+        return '<div><span><b>' + esc(s.nama) + '</b><br><small class="dim">' + esc(s.kelas) + '</small></span><span class="lencana hijau">' + IK('bintang', 'sm') + s.prestasi + ' poin</span></div>';
+      }).join('') : '<p class="dim">Belum ada catatan prestasi.</p>';
+    }
+
+    function binaan() {
+      var q = ($('#qBinaan').value || '').toLowerCase();
+      var L = D.binaan.filter(function (s) { return !q || (s.nama + ' ' + s.kelas + ' ' + s.nis).toLowerCase().indexOf(q) >= 0; });
+      $('#tBinaan').innerHTML = '<tr><th>Siswa</th><th>Kelas</th><th class="kanan">Poin</th><th>Tingkat</th><th>Tindakan yang disarankan</th><th></th></tr>' + (L.length ? L.map(function (s) {
+        return '<tr><td><button class="btn xs putih" data-nis="' + esc(s.nis) + '">' + esc(s.nama) + '</button></td><td>' + esc(s.kelas) + '</td>' +
+          '<td class="kanan"><b class="slab" style="font-size:19px">' + s.poin + '</b></td><td>' + lencanaTingkat(s.tingkat, 'Tingkat ' + s.tingkat) + '</td>' +
+          '<td class="kecil">' + esc(s.sanksi) + '</td><td class="kanan nowrap">' +
+          (s.wa ? '<a class="btn xs hijau" target="_blank" rel="noopener" href="' + esc(waLink(s.wa, 'Assalamualaikum, Bapak/Ibu orang tua dari ' + s.nama + ' (' + s.kelas + '). Kami dari ' + D.sekolah + ' ingin menyampaikan perkembangan poin tata tertib ananda. Mohon waktunya untuk berdiskusi.')) + '">' + IK('chat', 'sm') + 'WA</a> ' : '') +
+          '<button class="btn xs" data-surat="' + esc(s.nis) + '">Surat</button></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="kosong" style="border:0">Tidak ada siswa yang perlu dibina.</td></tr>');
+    }
+    $('#qBinaan').oninput = binaan;
+
+    function catatan() {
+      var q = ($('#qCatatan').value || '').toLowerCase(), j = $('#fJenis').value;
+      var L = D.terakhir.filter(function (c) { return (!j || c.jenis === j) && (!q || (c.nama + ' ' + c.aturan + ' ' + c.kelas).toLowerCase().indexOf(q) >= 0); });
+      $('#tCatatan').innerHTML = '<tr><th>Waktu</th><th>Siswa</th><th>Catatan</th><th class="kanan">Poin</th><th>Pencatat</th><th>Tindak lanjut</th><th></th></tr>' + (L.length ? L.map(function (c) {
+        return '<tr' + (c.status !== 'Aktif' ? ' style="opacity:.55"' : '') + '><td class="nowrap kecil">' + esc(tglPendek(c.waktu)) + '</td>' +
+          '<td><button class="btn xs putih" data-nis="' + esc(c.nis) + '">' + esc(c.nama) + '</button><br><small class="dim">' + esc(c.kelas) + '</small></td>' +
+          '<td><b>' + esc(c.aturan) + '</b>' + (c.keterangan ? '<br><small class="dim">' + esc(c.keterangan) + '</small>' : '') + '</td>' +
+          '<td class="kanan tebal" style="color:' + (c.jenis === 'Prestasi' ? 'var(--hijau)' : 'var(--maroon)') + '">' + (c.jenis === 'Prestasi' ? '-' : '+') + c.poin + '</td>' +
+          '<td class="kecil">' + esc(c.petugas) + '</td><td class="kecil">' + (c.tindak ? esc(c.tindak) : '<span class="dim">-</span>') + '</td>' +
+          '<td class="kanan nowrap">' + (c.status === 'Aktif' ? '<button class="btn xs putih" data-tindak="' + esc(c.id) + '">Tindak</button> <button class="btn xs merah" data-batal="' + esc(c.id) + '">Anulir</button>' : '<span class="lencana abu">' + esc(c.status) + '</span>') + '</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="kosong" style="border:0">Tidak ada catatan.</td></tr>');
+    }
+    $('#qCatatan').oninput = catatan; $('#fJenis').onchange = catatan;
+
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-nis]'); if (b) return detail(b.dataset.nis);
+      var s = e.target.closest('[data-surat]'); if (s) return surat(s.dataset.surat);
+      var t = e.target.closest('[data-tindak]');
+      if (t) {
+        var teks = prompt('Tindak lanjut pembinaan untuk catatan ini:');
+        if (!teks) return;
+        return rpc('setCatatan', TOKEN, t.dataset.tindak, 'tindak', teks).then(function () { toast('Tindak lanjut tersimpan.'); muat('catatan'); }).catch(gagal);
+      }
+      var x = e.target.closest('[data-batal]');
+      if (x && confirm('Anulir catatan ini? Poin siswa akan dikembalikan.')) {
+        return rpc('setCatatan', TOKEN, x.dataset.batal, 'batal').then(function () { toast('Catatan dianulir.'); muat('catatan'); }).catch(gagal);
+      }
+    });
+
+    function detail(nis) {
+      rpc('getSiswa', TOKEN, nis).then(function (d) {
+        $('#dsJudul').textContent = d.nama;
+        $('#dsBody').innerHTML = '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px">' +
+          '<span class="patch ' + (d.tingkat ? (d.tingkat >= 3 ? '' : 'emas') : 'hijau') + '"><b>' + d.poin.total + '</b></span>' +
+          '<span style="flex:1;min-width:180px"><h3 class="slab" style="font-size:24px">' + esc(d.nama) + '</h3><div class="dim">NIS ' + esc(d.nis) + ' · ' + esc(d.kelas) + ' · lahir ' + esc(tglPanjang(d.lahir)) + '</div>' +
+          '<div class="kecil dim">Pelanggaran ' + d.poin.pelanggaran + ' · prestasi ' + d.poin.prestasi + ' · ' + d.riwayat.length + ' catatan</div></span>' +
+          lencanaTingkat(d.tingkat, d.labelTingkat) + '</div>' +
+          (d.tingkat ? '<div class="alert info">' + IK('info') + '<span>' + esc(d.sanksi) + '</span></div>' : '') +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">' +
+          (d.wa ? '<a class="btn sm hijau" target="_blank" rel="noopener" href="' + esc(waLink(d.wa, 'Assalamualaikum Bapak/Ibu orang tua dari ' + d.nama + ' (' + d.kelas + '), kami dari ' + d.sekolah + ' ingin menyampaikan perkembangan ananda di sekolah.')) + '">' + IK('chat', 'sm') + 'Chat orang tua</a>' : '') +
+          (d.tingkat ? '<button class="btn sm" data-surat="' + esc(d.nis) + '">' + IK('surat', 'sm') + 'Surat panggilan</button>' : '') +
+          '<button class="btn sm putih" data-salin="' + esc(URL_APP + '?nis=' + d.nis) + '">' + IK('salin', 'sm') + 'Salin link cek poin</button></div>' +
+          '<div class="tabel-w"><table class="t"><tr><th>Waktu</th><th>Catatan</th><th class="kanan">Poin</th><th>Pencatat</th><th>Status</th></tr>' +
+          d.riwayat.map(function (c) {
+            return '<tr' + (c.status !== 'Aktif' ? ' style="opacity:.55"' : '') + '><td class="kecil nowrap">' + esc(tglPendek(c.waktu)) + '</td><td><b>' + esc(c.aturan) + '</b><br><small class="dim">' + esc(c.kategori) + (c.keterangan ? ' · ' + esc(c.keterangan) : '') + (c.tindak ? '<br><span style="color:var(--hijau)">Tindak lanjut: ' + esc(c.tindak) + '</span>' : '') + '</small></td>' +
+              '<td class="kanan tebal" style="color:' + (c.jenis === 'Prestasi' ? 'var(--hijau)' : 'var(--maroon)') + '">' + (c.jenis === 'Prestasi' ? '-' : '+') + c.poin + '</td><td class="kecil">' + esc(c.petugas) + '</td><td class="kecil">' + esc(c.status) + '</td></tr>';
+          }).join('') + '</table></div>';
+        $('#dSiswa').showModal();
+      }).catch(gagal);
+    }
+    document.addEventListener('click', function (e) { var b = e.target.closest('[data-salin]'); if (b) salin(b.dataset.salin, 'Link cek poin disalin.'); });
+
+    function surat(nis) {
+      var tgl = prompt('Tanggal orang tua diminta hadir (YYYY-MM-DD):', D.hariIni);
+      if (!tgl) return;
+      rpc('suratPanggilan', TOKEN, nis, tgl, '09:00').then(function (d) {
+        $('#suratBody').innerHTML = '<div class="srt">' +
+          '<div class="kop"><h2>' + esc(d.sekolah.toUpperCase()) + '</h2><div>' + esc(d.alamat) + '</div></div>' +
+          '<table class="isi"><tr><td style="width:90px">Nomor</td><td style="width:10px">:</td><td>' + esc(d.nomorSurat) + '</td><td class="kanan">' + esc(tglPanjang(D.hariIni)) + '</td></tr>' +
+          '<tr><td>Hal</td><td>:</td><td colspan="2"><b>Undangan Orang Tua/Wali Siswa</b></td></tr></table>' +
+          '<p>Kepada Yth.<br>Bapak/Ibu Orang Tua/Wali dari ananda <b>' + esc(d.nama) + '</b><br>di tempat</p>' +
+          '<p>Dengan hormat,<br>Sehubungan dengan pembinaan tata tertib siswa di ' + esc(d.sekolah) + ' tahun ajaran ' + esc(d.tahun) + ' semester ' + esc(d.semester) + ', bersama ini kami mengundang Bapak/Ibu untuk hadir di sekolah guna membicarakan perkembangan ananda:</p>' +
+          '<table class="isi"><tr><td style="width:120px">Nama</td><td style="width:10px">:</td><td>' + esc(d.nama) + '</td></tr>' +
+          '<tr><td>NIS / Kelas</td><td>:</td><td>' + esc(d.nis) + ' / ' + esc(d.kelas) + '</td></tr>' +
+          '<tr><td>Jumlah poin</td><td>:</td><td>' + d.poin.total + ' poin (' + esc(d.labelTingkat) + ')</td></tr>' +
+          '<tr><td>Hari / tanggal</td><td>:</td><td>' + esc(namaHari(d.menghadap)) + ', ' + esc(tglPanjang(d.menghadap)) + '</td></tr>' +
+          '<tr><td>Pukul</td><td>:</td><td>' + esc(d.jam) + ' WIB</td></tr>' +
+          '<tr><td>Tempat</td><td>:</td><td>Ruang Bimbingan Konseling</td></tr></table>' +
+          '<p>Adapun catatan tata tertib ananda sebagai berikut:</p>' +
+          '<table class="pel"><tr><th style="width:30px">No</th><th>Tanggal</th><th>Catatan</th><th style="width:60px">Poin</th></tr>' +
+          d.pelanggaranUtama.map(function (c, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(tglPendek(c.waktu)) + '</td><td>' + esc(c.aturan) + (c.keterangan ? ' (' + esc(c.keterangan) + ')' : '') + '</td><td>' + c.poin + '</td></tr>'; }).join('') +
+          '</table>' +
+          '<p>Kehadiran Bapak/Ibu sangat kami harapkan demi kebaikan ananda. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.</p>' +
+          '<div class="ttd"><div>Hormat kami,<br>Koordinator BK<div class="nm">' + esc(d.bk) + '</div></div></div>' +
+          '<div style="margin-top:14px;font-size:13px">Mengetahui, Kepala Sekolah: <b>' + esc(d.kepala) + '</b></div>' +
+          '</div>';
+        $('#dSiswa').close();
+        $('#dSurat').showModal();
+      }).catch(gagal);
+    }
+    $('#btnCetak').onclick = function () { print(); };
+
+    function dataTab() {
+      $('#tAturan').innerHTML = '<tr><th>Kode</th><th>Nama</th><th class="kanan">Poin</th><th class="kanan">Dipakai</th><th></th></tr>' + D.aturan.map(function (a) {
+        return '<tr' + (a.aktif ? '' : ' style="opacity:.5"') + '><td class="tebal">' + esc(a.kode) + '</td><td>' + esc(a.nama) + '<br><small class="dim">' + esc(a.kategori) + ' · ' + esc(a.jenis) + '</small></td>' +
+          '<td class="kanan tebal" style="color:' + (a.jenis === 'Prestasi' ? 'var(--hijau)' : 'var(--maroon)') + '">' + (a.jenis === 'Prestasi' ? '-' : '+') + a.poin + '</td><td class="kanan">' + a.dipakai + 'x</td>' +
+          '<td class="kanan"><button class="btn xs putih" data-ubaha="' + esc(a.kode) + '">Ubah</button></td></tr>';
+      }).join('');
+      $('#tGuru').innerHTML = '<tr><th>Kode</th><th>Nama</th><th class="kanan">Catatan</th><th></th></tr>' + D.petugas.map(function (p) {
+        return '<tr' + (p.aktif ? '' : ' style="opacity:.5"') + '><td class="tebal">' + esc(p.kode) + '</td><td>' + esc(p.nama) + '<br><small class="dim">' + esc(p.jabatan) + (p.wali ? ' · wali ' + esc(p.wali) : '') + '</small></td>' +
+          '<td class="kanan">' + p.catatan + '</td><td class="kanan nowrap"><button class="btn xs putih" data-ubahg="' + esc(p.kode) + '">Ubah</button> <button class="btn xs putih" data-pin="' + esc(p.kode) + '">PIN</button></td></tr>';
+      }).join('');
+    }
+
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-ubaha]'); if (a) return formAturan(D.aturan.filter(function (x) { return x.kode === a.dataset.ubaha; })[0]);
+      var g = e.target.closest('[data-ubahg]'); if (g) return formGuru(D.petugas.filter(function (x) { return x.kode === g.dataset.ubahg; })[0]);
+      var p = e.target.closest('[data-pin]');
+      if (p && confirm('Buat PIN baru untuk guru ini? Sesi lamanya akan keluar.')) {
+        return rpc('resetPin', TOKEN, p.dataset.pin).then(function (r) { alert('PIN baru ' + r.nama + ' (' + r.kode + '): ' + r.pin + '\n\nCatat dan berikan langsung ke guru yang bersangkutan.'); }).catch(gagal);
+      }
+    });
+    $('#btnAturan').onclick = function () { formAturan(null); };
+    $('#btnGuru').onclick = function () { formGuru(null); };
+
+    function formAturan(a) {
+      $('#dfJudul').textContent = a ? 'Ubah poin: ' + a.kode : 'Tambah poin baru';
+      $('#dfBody').innerHTML = '<form id="fA"><div class="grid2">' +
+        '<label class="field"><span>Kode</span><input class="input" name="kode" required maxlength="10" value="' + esc(a ? a.kode : '') + '"' + (a ? ' readonly' : '') + ' style="text-transform:uppercase"></label>' +
+        '<label class="field"><span>Jenis</span><select class="input" name="jenis">' + D.jenis.map(function (j) { return '<option' + (a && a.jenis === j ? ' selected' : '') + '>' + esc(j) + '</option>'; }).join('') + '</select></label></div>' +
+        '<label class="field"><span>Nama pelanggaran / prestasi</span><input class="input" name="nama" required maxlength="100" value="' + esc(a ? a.nama : '') + '"></label>' +
+        '<div class="grid2"><label class="field"><span>Kategori</span><select class="input" name="kategori">' + D.kategori.map(function (k) { return '<option' + (a && a.kategori === k ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="field"><span>Poin</span><input class="input" name="poin" type="number" min="1" max="500" required value="' + (a ? a.poin : 5) + '"></label></div>' +
+        '<label class="field" style="display:flex;gap:9px;align-items:center"><input type="checkbox" name="aktif" style="width:18px;height:18px"' + (!a || a.aktif ? ' checked' : '') + '> <span style="margin:0">Aktif (bisa dipilih guru)</span></label>' +
+        '<button class="btn">Simpan</button></form>';
+      $('#fA').addEventListener('submit', function (e) {
+        e.preventDefault(); var f = e.target;
+        rpc('simpanAturan', TOKEN, { kode: f.kode.value, jenis: f.jenis.value, nama: f.nama.value, kategori: f.kategori.value, poin: f.poin.value, aktif: f.aktif.checked })
+          .then(function () { $('#dForm').close(); toast('Daftar poin diperbarui.'); muat('data'); }).catch(gagal);
+      });
+      $('#dForm').showModal();
+    }
+
+    function formGuru(p) {
+      $('#dfJudul').textContent = p ? 'Ubah guru: ' + p.kode : 'Tambah akun guru';
+      $('#dfBody').innerHTML = '<form id="fG"><div class="grid2">' +
+        '<label class="field"><span>Kode guru</span><input class="input" name="kode" required maxlength="10" value="' + esc(p ? p.kode : '') + '"' + (p ? ' readonly' : '') + ' style="text-transform:uppercase"></label>' +
+        '<label class="field"><span>Jabatan</span><input class="input" name="jabatan" maxlength="30" value="' + esc(p ? p.jabatan : 'Guru Mapel') + '"></label></div>' +
+        '<label class="field"><span>Nama lengkap</span><input class="input" name="nama" required maxlength="60" value="' + esc(p ? p.nama : '') + '"></label>' +
+        '<label class="field"><span>Wali kelas (kosongkan bila bukan wali)</span><input class="input" name="wali" maxlength="15" placeholder="X-IPA-1" value="' + esc(p ? p.wali : '') + '" style="text-transform:uppercase"></label>' +
+        '<label class="field" style="display:flex;gap:9px;align-items:center"><input type="checkbox" name="aktif" style="width:18px;height:18px"' + (!p || p.aktif ? ' checked' : '') + '> <span style="margin:0">Akun aktif</span></label>' +
+        '<button class="btn">Simpan</button>' + (p ? '' : '<p class="kecil dim" style="margin:10px 0 0">PIN awal akan ditampilkan setelah akun dibuat.</p>') + '</form>';
+      $('#fG').addEventListener('submit', function (e) {
+        e.preventDefault(); var f = e.target;
+        rpc('simpanPetugas', TOKEN, { kode: f.kode.value, nama: f.nama.value, jabatan: f.jabatan.value, wali: f.wali.value, aktif: f.aktif.checked })
+          .then(function (r) { $('#dForm').close(); if (r.pin) alert('Akun ' + r.kode + ' dibuat.\nPIN awal: ' + r.pin + '\n\nBerikan langsung ke guru yang bersangkutan.'); else toast('Data guru diperbarui.'); muat('data'); }).catch(gagal);
+      });
+      $('#dForm').showModal();
+    }
+
+    $('#fSiswa').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = e.target, d = {};
+      ['nis', 'nama', 'kelas', 'lahir', 'wa', 'status'].forEach(function (n) { d[n] = f[n].value; });
+      rpc('simpanSiswa', TOKEN, d).then(function (r) { toast(r.baru ? 'Siswa ditambahkan.' : 'Data siswa diperbarui.'); f.reset(); muat('data'); }).catch(gagal);
+    });
+
+    $('#btnCsv').onclick = function () {
+      rpc('eksporCatatan', TOKEN).then(function (csv) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+        a.download = 'catatan-poin-' + D.hariIni + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      }).catch(gagal);
+    };
+    $('#btnSemester').onclick = function () {
+      var th = prompt('Tahun ajaran baru (contoh 2026/2027):', D.tahun);
+      if (!th) return;
+      var sm = confirm('Semester GANJIL? Tekan Batal untuk GENAP.') ? 'Ganjil' : 'Genap';
+      if (!confirm('Arsipkan semua catatan aktif dan mulai ' + th + ' semester ' + sm + '?\nPoin semua siswa kembali 0, riwayat tetap tersimpan.')) return;
+      rpc('mulaiSemesterBaru', TOKEN, th, sm).then(function (r) { toast(r.arsip + ' catatan diarsipkan. Semester baru dimulai.'); muat(); }).catch(gagal);
+    };
+  </script>
+</body>
+</html>
